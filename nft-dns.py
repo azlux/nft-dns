@@ -538,20 +538,23 @@ def run_loop() -> None:
     is_capture_mode = config["GLOBAL"].get("mode", fallback="poll").lower() == "capture"
 
     try:
-        while not stop_requested:
-            if not is_capture_mode:
+        if is_capture_mode:
+            while not stop_requested:
+                sleep(1)
+        else:
+            while not stop_requested:
                 update_dns()
 
-            next_run = get_next_run_timer()
-            sleep_seconds = max(1, int((next_run - datetime.now()).total_seconds()) + 1)
+                next_run = get_next_run_timer()
+                sleep_seconds = max(1, int((next_run - datetime.now()).total_seconds()) + 1)
 
-            logger.info(f"Sleeping for {sleep_seconds}s")
+                logger.info(f"Sleeping for {sleep_seconds}s")
 
-            for _ in range(sleep_seconds):
-                if stop_requested:
-                    break
+                for _ in range(sleep_seconds):
+                    if stop_requested:
+                        break
 
-                sleep(1)
+                    sleep(1)
 
     finally:
         shutdown()
